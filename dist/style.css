@@ -16,3 +16,21 @@
 @media(hover:none){.prop-spin{animation-duration:.25s}.marleo:active{border-color:#ff6f80;background:#ff4e7a12}.button:active{transform:scale(.98)}.service-card:active .card-plus{background:var(--orange);color:#111}.service-card:hover .card-img:before{animation:none}}
 @media(prefers-reduced-motion:reduce){.intro{display:none!important}.intro-replay{display:none!important}.drone-assembly,.prop-spin,.water-mist{animation:none!important;transform:none!important}.service-card:hover,.button:hover,.marleo:hover .marleo-logo svg{transform:none!important}.js .reveal{opacity:1;transform:none}}.motion-paused .drone-assembly,.motion-paused .prop-spin,.motion-paused .water-mist{animation-play-state:paused!important}
 @media(max-width:760px){.hero-shade{background:linear-gradient(90deg,rgba(5,14,9,.87),rgba(5,14,9,.65)),linear-gradient(0deg,#07110f99,transparent 35%)}}
+/* Start only after the intro has painted; no session-based suppression. */
+.intro{display:none;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;background:#10150f;z-index:100;pointer-events:auto}
+.intro.intro-ready{display:flex}
+.intro:not(.intro-ready),.intro:not(.intro-ready) *,.intro:not(.intro-ready):before{animation:none!important}
+.intro.intro-ready{background:transparent}
+.intro-inner{max-height:calc(100vh - 120px);max-height:calc(100svh - 120px)}
+.skip-intro{bottom:24px;bottom:max(24px,env(safe-area-inset-bottom))}
+@media(max-width:760px){.intro-stage{height:clamp(140px,29vh,240px);height:clamp(140px,29svh,240px)}.intro-inner{max-height:calc(100vh - 140px);max-height:calc(100svh - 140px)}.intro-curtain{animation-delay:2.25s}.intro-inner{animation-delay:2.2s}.intro:before{animation-delay:2.15s}.intro-inner .drone-assembly{animation-duration:2.6s}}
+@media(prefers-reduced-motion:reduce){.intro.intro-ready{display:flex!important;background:#10150f}.intro.intro-ready *{animation:none!important;transform:none!important;opacity:1}.intro.intro-ready:before{animation:none!important}.intro.intro-ready .intro-curtain,.intro.intro-ready .flight-ring,.intro.intro-ready .flight-path{display:none}.intro.intro-ready .drone-assembly{position:relative}.intro-replay:not([hidden]){display:inline-block!important}.intro.intro-ready .skip-intro{left:auto;right:20px}}
+
+/* Compact opening sequence on desktop and mobile. */
+.intro.intro-ready .intro-curtain{animation-duration:.6s;animation-delay:1.35s}
+.intro.intro-ready .intro-inner{animation-duration:.4s;animation-delay:1.3s}
+.intro.intro-ready:before{animation-duration:.4s;animation-delay:1.25s}
+.intro.intro-ready .intro-inner .drone-assembly{animation-duration:1.65s}
+.intro.intro-ready .intro-line:after{animation-duration:1.4s}
+.intro.intro-ready .flight-ring{animation-duration:1.5s;animation-delay:.1s}
+.intro.intro-ready .skip-intro{animation-delay:1.8s}
