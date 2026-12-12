@@ -70,7 +70,7 @@ if(flyby){
 }
 const section=$('#vlucht');
 if(!section)return;
-const sky=$('.sky'),glass=$('.glass'),craft=$('.craft'),jet=$('.jet'),stage=$('.stage'),motion=$('#motion');
+const sky=$('.sky'),craft=$('.craft'),jet=$('.jet'),stage=$('.stage'),motion=$('#motion');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let paused=reduced.matches,frame=0,progress,goal,compact;
 const clamp=t=>Math.max(0,Math.min(1,t));
@@ -83,7 +83,7 @@ function boot(){
   const node=document.createElement('script');node.src=src;node.onload=done;node.onerror=useFrames;document.head.appendChild(node);
  }
  craft.addEventListener('ready3d',measure,{once:true});
- script('/assets/three.min.js',()=>script('/model.js?v=12',()=>{if(!craft.pose)useFrames()}));
+ script('/assets/three.min.js',()=>script('/model.js?v=18',()=>{if(!craft.pose)useFrames()}));
 }
 function useFrames(){
  const poses=[["M288.0969236339119 241.70351049830603 C178.0969236339119 361.70351049830606 340 750 206 1300 S265 2200 170 3200","85.3054%","60.5033%"],["M290.1980181767269 246.75681233004312 C180.19801817672692 366.7568123300431 340 750 206 1300 S265 2200 170 3200","85.5582%","56.7391%"],["M293.90322338044535 252.1669667884275 C183.90322338044535 372.1669667884275 340 750 206 1300 S265 2200 170 3200","85.0867%","52.4399%"],["M298.3896851645635 257.0672577088873 C188.3896851645635 377.0672577088873 340 750 206 1300 S265 2200 170 3200","84.1896%","48.4132%"],["M302.5190193365091 260.7687049739764 C192.51901933650907 380.7687049739764 340 750 206 1300 S265 2200 170 3200","83.2456%","45.313%"],["M305.2061793767037 262.8734099482877 C195.2061793767037 382.8734099482877 340 750 206 1300 S265 2200 170 3200","82.5957%","43.5469%"],["M305.7419600890292 263.23199095624716 C195.7419600890292 383.23199095624716 340 750 206 1300 S265 2200 170 3200","82.4566%","43.2863%"],["M303.98015317575044 261.85339730118454 C193.98015317575044 381.85339730118454 340 750 206 1300 S265 2200 170 3200","82.8737%","44.5102%"],["M300.37306476515056 258.87860476318303 C190.37306476515056 378.87860476318303 340 750 206 1300 S265 2200 170 3200","83.7132%","47.0264%"],["M295.8560930379649 254.6383495356785 C185.8560930379649 374.63834953567846 340 750 206 1300 S265 2200 170 3200","84.6912%","50.4584%"],["M291.5835009315269 249.7108060300534 C181.58350093152688 369.7108060300534 340 750 206 1300 S265 2200 170 3200","85.4399%","54.2375%"],["M288.5675604013582 244.8640441498374 C178.5675604013582 364.8640441498374 340 750 206 1300 S265 2200 170 3200","85.6082%","57.6631%"],["M287.35500525399345 240.84936426362205 C177.35500525399345 360.8493642636221 340 750 206 1300 S265 2200 170 3200","84.9806%","60.0682%"],["M287.8910744691088 238.14555701175698 C177.8910744691088 358.145557011757 340 750 206 1300 S265 2200 170 3200","83.5746%","61.0525%"],["M289.62160590597676 236.8127498797417 C179.62160590597676 356.81274987974166 340 750 206 1300 S265 2200 170 3200","81.6648%","60.6589%"],["M291.7479772274774 236.5382799938535 C181.7479772274774 356.5382799938535 340 750 206 1300 S265 2200 170 3200","79.7062%","59.3636%"],["M293.49596816573904 236.8267794664931 C183.49596816573904 356.8267794664931 340 750 206 1300 S265 2200 170 3200","78.1868%","57.867%"],["M294.30699412858866 237.2203348813627 C184.30699412858866 357.2203348813627 340 750 206 1300 S265 2200 170 3200","77.4821%","56.8102%"],["M293.9364877631772 237.4600251770285 C183.93648776317718 357.4600251770285 340 750 206 1300 S265 2200 170 3200","77.7622%","56.5573%"],["M292.48478648627923 237.55880645919115 C182.48478648627923 357.55880645919115 340 750 206 1300 S265 2200 170 3200","78.959%","57.0988%"],["M290.38099155676264 237.78847651261304 C180.38099155676264 357.78847651261304 340 750 206 1300 S265 2200 170 3200","80.7807%","58.0666%"],["M288.3142137617965 238.5841503576162 C178.3142137617965 358.5841503576162 340 750 206 1300 S265 2200 170 3200","82.7777%","58.8565%"],["M287.08908139261644 240.37309930139463 C177.08908139261644 360.37309930139463 340 750 206 1300 S265 2200 170 3200","84.4652%","58.8512%"],["M287.3976431082667 243.36968926541533 C177.39764310826672 363.36968926541533 340 750 206 1300 S265 2200 170 3200","85.4738%","57.6732%"]],photo=craft.querySelector('.drone-model'),line=craft.querySelector('.hose path');
@@ -106,118 +106,19 @@ function useFrames(){
  craft.pose=paint;
  frames.forEach(img=>img.onload=()=>paint(paused?.46:progress||0));
 }
-// Project the spray from the moving nozzle onto the photographed wall.
-const spray=document.createElement('canvas'),water=spray.getContext('2d');
-stage.append(spray);spray.className='rinse';
-const hose=craft.querySelector('.hose');
-hose.insertAdjacentHTML('afterbegin','<defs><linearGradient id="tether" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="285" y2="810"><stop stop-color="#1b2528"/><stop offset="1" stop-color="#1b2528" stop-opacity="0"/></linearGradient></defs>');
-hose.querySelector('path').setAttribute('stroke','url(#tether)');
-const dirt=document.createElement('div');glass.append(dirt);
-// Build the droplet highlights once; the moving mask clears them with the fog.
-const beads=document.createElement('canvas');
-beads.width=1050;beads.height=1280;
-const g=beads.getContext('2d');
-for(let i=0;i<3500;i++){
- const x=Math.random()*1050,y=Math.random()*1280,r=.6+Math.random()**6*7;
- g.save();g.translate(x,y);g.scale(1,1+Math.random()*.55);
- const light=g.createLinearGradient(0,-r,0,r);
- light.addColorStop(0,'#000812a8');light.addColorStop(.55,'#09233522');light.addColorStop(1,'#e1faffaf');
- g.fillStyle=light;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();
- g.fillStyle='#ffffffba';g.beginPath();g.arc(-r*.31,-r*.51,r*.18,0,Math.PI*2);g.fill();g.restore();
-}
-dirt.append(beads);
-let power=0,rinseFrame=0;
-const drops=Array.from({length:680},()=>[Math.random(),Math.random()-.5,Math.random()]);
-function rinse(ms){
- rinseFrame=0;
- const r=stage.getBoundingClientRect(),w=r.width,h=r.height;
- if(!power||paused||r.bottom<=0||r.top>=innerHeight||document.hidden){spray.hidden=true;return}
- spray.hidden=false;
- const d=Math.min(2,Math.max(1.5,devicePixelRatio)),nozzle=jet.getBoundingClientRect();
- const x=nozzle.left-r.left,y=nozzle.top-r.top;
- const pane=glass.getBoundingClientRect();
- const hit=.69+.084*Math.sin(progress*14);
- const end=pane.left-r.left+pane.width*hit,len=end-x;
- const impact=y+len*.052;
- const edge=impact-pane.top+r.top;
- dirt.style.setProperty('--hit',hit*100+'%');
- dirt.style.setProperty('--edge',edge+'px');
- const radius=Math.min(len*.5,h*.096,w*.095);
- const sw=Math.ceil(.52*w),sh=Math.ceil(.48*h);
- const left=Math.floor(x-8),top=Math.floor(impact-sh*.49);
- if(spray.width!==Math.round(sw*d)||spray.height!==Math.round(sh*d)){
-  spray.width=Math.round(sw*d);spray.height=Math.round(sh*d);
-  spray.style.width=sw+'px';spray.style.height=sh+'px';
- }
- spray.style.transform='translate3d('+left+'px,'+top+'px,0)';
- water.setTransform(d,0,0,d,0,0);water.clearRect(0,0,sw,sh);
- water.translate(-left,-top);
- const dy=impact-y;
- const scale=Math.min(1.6,Math.max(.7,len/200));
- // Water leaves the nozzle under pressure, curving slightly under gravity.
- water.save();
- water.translate(x,y);
- water.rotate(Math.atan2(dy,len));
- const L=Math.hypot(len,dy);
- const sag=p=>-L*.045*p*(1-p);
- const spread=p=>scale*1.35+L*(.012*p+.09*p*p);
- const film=water.createLinearGradient(0,0,L,0);
- film.addColorStop(0,'#215a72');film.addColorStop(.4,'#48809fc5');film.addColorStop(.7,'#b3d5e799');film.addColorStop(1,'#ffffff25');
- water.globalAlpha=power;
- water.beginPath();
- for(const sign of [1,-1])for(let i=0;i<=24;i++){
-  const p=sign===1?i/24:1-i/24;
-  water.lineTo(L*p,sag(p)+sign*spread(p)*.52);
- }
- water.fillStyle=film;water.fill();
- water.lineCap='round';
- for(let i=0;i<19;i++){
-  const [a,b,c]=drops[i];
-  water.beginPath();
-  for(let j=0;j<=26;j++){
-   const p=j/26;
-   water.lineTo(p*L,sag(p)+spread(p)*(b*1.55+.12*Math.sin(32*p-ms*.023+i*3))*p);
-  }
-  water.strokeStyle=i%3?'#f0fcff':'#2d627f';
-  water.lineWidth=scale*(.32+c*.65);water.globalAlpha=power*(.09+a*.24);water.stroke();
- }
- for(let i=0;i<380;i++){
-  const [a,b,c]=drops[i],p=(a+ms*(.0038+c*.0018))%1;
-  const u=p*L,v=sag(p)+spread(p)*b*2.35;
-  water.strokeStyle=i%4?'#fff':'#3e718c';water.globalAlpha=power*(.12+c*.65);
-  water.lineWidth=scale*(.36+c*.82);water.beginPath();water.moveTo(u,v);
-  water.lineTo(u+scale*(1+4*c),v+1.6*b*p);water.stroke();
- }
- water.restore();
- // Irregular mist blooms along the face of the glass.
- water.save();water.translate(end,impact);
- for(let i=0;i<22;i++){
-  const [a,b,c]=drops[i],p=(a+ms*.0014)%1;
-  const u=-radius*p*c*.57,v=radius*b*p*1.6;
-  const size=radius*(.18+p*.53);
-  water.globalAlpha=power*.36*(1-p);
-  const fog=water.createRadialGradient(u,v,0,u,v,size);
-  fog.addColorStop(0,'#fff');fog.addColorStop(1,'#e1f6ff00');
-  water.fillStyle=fog;water.fillRect(u-size,v-size,2*size,2*size);
- }
- water.lineCap='round';
- for(let i=380;i<drops.length;i++){
-  const [a,b,c]=drops[i],p=(a+ms*(.0018+c*.0015))%1;
-  const vx=radius*(.32-c)*1.24,vy=radius*b*2.7;
-  water.globalAlpha=power*(1-p)*(.38+c*.6);
-  water.strokeStyle=i%6?'#f6fcff':'#6da4b8';water.lineWidth=scale*(.5+c);
-  const u=vx*p,v=vy*p+radius*p*p*.66;
-  water.beginPath();water.moveTo(u,v);water.lineTo(u+vx*.024,v+(vy+radius*1.32*p)*.024);water.stroke();
- }
- for(let i=0;i<24;i++){
-  const [a,b,c]=drops[i],p=(a+ms*(.00048+c*.0004))%1;
-  const u=b*radius*.8,v=p*p*radius*1.7;
-  water.globalAlpha=power*(1-p)*.51;
-  water.strokeStyle='#d9f4ff';water.lineWidth=scale*(.45+c);
-  water.beginPath();water.moveTo(u,v);water.lineTo(u+.55,v+radius*p*.39);water.stroke();
- }
- water.restore();
- rinseFrame=requestAnimationFrame(rinse);
+const controls=[...section.querySelectorAll('.selectors button')];
+const captions=['De accu levert stroom aan de motoren.','De spuitmond richt het water op het oppervlak.','Het landingsgestel houdt de drone stabiel op de grond.'];
+const dot=$('.locator'),studio=$('.studio');
+let selected=-1,manual=null,at=0,pose=0;
+controls.forEach((button,i)=>button.onclick=()=>{
+ manual=i;at=scrollY;measure();
+});
+function select(i){
+ if(i===selected)return;
+ selected=i;
+ controls.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+ $('.parts p').textContent=captions[i];
+ craft.dataset.part=i;
 }
 document.addEventListener('visibilitychange',measure);
 
@@ -235,19 +136,24 @@ function draw(now){
  lastPaint=now;
  frame=0;
  const t=paused ? 0.46:(progress+=(goal-progress)*(1-Math.exp(-delta/72))),arc=Math.sin(t*Math.PI),bank=Math.sin(t*2*Math.PI);
- const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
- const flight=ease(t),approach=1-ease(t/.18);
- const y=compact?17+20*flight:21+59*flight;
- craft.pose?.(t,paused);
- const x=compact?34+3*bank:59+1.6*bank;
+ if(Math.abs(scrollY-at)>60)manual=null;
+ select(manual??(t<.27?0:t<.73?1:2));
+ const target=manual===null?t:[.05,.48,.96][manual];
+ pose=paused?target:pose+(target-pose)*(1-Math.exp(-delta/115));
+ craft.pose?.(pose,paused);
+ if(!craft.classList.contains('rendered')){
+  dot.style.left=selected===1?jet.style.left||'85%':selected===2?'47%':'49%';
+  dot.style.top=selected===1?jet.style.top||'61%':selected===2?'79%':'34%';
+  if(selected===2){
+   const path=craft.querySelector('.hose path').getAttribute('d').match(/[0-9.]+/g);
+   dot.style.top=Math.min(87,Number(path[1])/3.65+10.5)+'%';
+  }
+ }
  sky.style.transform=paused?'none':'translateY('+Math.min(scrollY*.23,innerHeight*.28)+'px) scale(1.035)';
- glass.style.setProperty('--pan',(9-18*flight)+'%');
- craft.style.transform='translate(-50%,-50%) translate3d('+(x-(compact?46:67))+'vw,'+(y-38)+'svh,0) rotateZ('+(-4+7*bank)+'deg) scale('+(1+.15*approach)+')';
- power=paused?0:ease(t/.06)*(1-ease((t-.93)/.07));
- dirt.style.opacity=paused?0:1-ease((t-.87)/.13);
- if(!rinseFrame)rinseFrame=requestAnimationFrame(rinse);
- if(!power)dirt.style.setProperty('--edge',t<.5&&!paused?'-120px':'120vh');
- if(!paused&&Math.abs(goal-progress)>.0003)frame=requestAnimationFrame(draw);
+ studio.style.setProperty('--foot',.74+.28*t);
+ craft.style.transform='translate(-50%,-50%) translateY('+(-10+18*t)+'%) rotateZ('+(-3+4*bank)+'deg) scale('+(1+.055*arc)+')';
+ if(!paused&&Math.abs(pose-target)>.0005)frame=requestAnimationFrame(draw);
+ if(!frame&&!paused&&Math.abs(goal-progress)>.0003)frame=requestAnimationFrame(draw);
 }
 function sync(){
  document.body.classList.toggle('motion-paused',paused);

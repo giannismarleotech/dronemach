@@ -169,10 +169,14 @@ function render(time){
  const arc=Math.sin(pos*2*Math.PI);
  rim.position.set(6*Math.cos(pos*7),2,-4);
  strip.position.set(-5,3,4*Math.sin(pos*8));
- model.rotation.set(.15+.215*Math.sin(pos*5.7+.3),-.32+.53*arc,-.035+.096*arc,'ZXY');
+ model.rotation.set(.15+.215*Math.sin(pos*5.7+.3),-.32+Math.PI*2*pos,-.035+.096*arc,'ZXY');
  model.position.y=.12+(paused?0:.052*Math.sin(time*.0022));
  rotors.forEach((rotor,i)=>rotor.rotation.y=i*1.1+time*.042*(i%2?-1:1));
  renderer.render(scene,camera);
+ const focus=[[0,.82,.52],[4.43,-.29,0],[.12,-1.7,.77]][Number(host.dataset.part)||0];
+ const [px,py]=project(...focus);
+ const marker=host.querySelector('.locator');
+ marker.style.left=px/7.5+'%';marker.style.top=py/3.65+'%';
  const [x,y]=project(-1.37,-1.21,.47),[nx,ny]=project(4.43,-.29,0);
  hose.setAttribute('d','M'+x+' '+y+' C'+(x-110)+' '+(y+120)+' 340 750 206 1300 S265 2200 170 3200');
  jet.style.left=nx/7.5+'%';jet.style.top=ny/3.65+'%';
