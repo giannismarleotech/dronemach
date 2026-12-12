@@ -1,13 +1,13 @@
 (()=>{
 const host=document.querySelector('.craft');
-if(!host||!window.THREE)return;
+if(!host||!window.THREE||!document.createElement("canvas").getContext("webgl2"))return;
 const T=THREE,V=T.Vector3,scene=new T.Scene(),camera=new T.PerspectiveCamera(18,750/365,.1,80);
 let renderer;
 try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{return}
 const canvas=renderer.domElement;
 canvas.className='aircraft';
 const model=new T.Group();scene.add(model);
-camera.position.set(0,0,18.55);camera.lookAt(0,0,0);
+camera.position.set(0,0,19.5);camera.lookAt(0,0,0);
 const studio=document.createElement('canvas');studio.width=1024;studio.height=512;
 const ctx=studio.getContext('2d'),g=ctx.createLinearGradient(0,0,0,512);
 for(const [v,c] of [[0,'#83adc7'],[.36,'#eff7ff'],[.5,'#cbd7dc'],[.51,'#343c44'],[.66,'#657077'],[1,'#202732']])g.addColorStop(v,c);
@@ -18,7 +18,7 @@ for(const x of [40,300,510,835]){
 }
 const env=new T.CanvasTexture(studio);env.mapping=T.EquirectangularReflectionMapping;env.colorSpace=T.SRGBColorSpace;scene.environment=env;
 const mat=(color,metalness=.1,roughness=.38)=>new T.MeshStandardMaterial({color,metalness,roughness});
-const white=mat(0xe4e7e6,.12,.32),pearl=mat(0xb2bac1,.33,.32),dark=mat(0x171b21,.5,.29),rubber=mat(0x0c1015,.03,.68),steel=mat(0x89929a,.93,.21),alloy=mat(0x414951,.84,.27),black=mat(0x080c10,.32,.35),gold=mat(0xc98929,.76,.32),red=mat(0xcf2210),orange=mat(0xff9300),blue=new T.MeshBasicMaterial({color:0x68d8ff});
+const white=mat(0xf3f4f4,.18,.26),pearl=mat(0xb2bac1,.33,.32),dark=mat(0x1d2126,.58,.21),rubber=mat(0x0c1015,.03,.68),steel=mat(0xa2acb8,.92,.16),alloy=mat(0x414951,.84,.27),black=mat(0x080c10,.32,.35),gold=mat(0xc98929,.76,.32),red=mat(0xcf2210),orange=mat(0xff9300),blue=new T.MeshBasicMaterial({color:0x68d8ff});
 const globe=new T.SphereGeometry(1,28,14),cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(1,1,1,32);
 function add(geo,m,x,y,z,parent=model){
  const a=new T.Mesh(geo,m);a.position.set(x,y,z);parent.add(a);return a;
@@ -96,19 +96,44 @@ wire([[.3,-.08,.34],[.51,-.47,.38],[.94,-.53,.22],[1.29,-.29,0]],.023,black);
 scene.add(new T.HemisphereLight(0xfffaff,0x5d6570,.62));
 function light(pos,color,strength){const l=new T.DirectionalLight(color,strength);l.position.set(...pos);scene.add(l)}
 light([4,8,4],0xfff4e3,1.75);light([-3,2,-5],0xe2f3ff,2);
+// Moving rim lights and detailed mechanical fittings
+const rim=new T.DirectionalLight(0xffb450,1.3);scene.add(rim);
+const strip=new T.DirectionalLight(0xc3e6ff,1);scene.add(strip);
+for(const s of [-1,1]){
+ for(const z of [-1,1]){
+  const x=s*3.04,k=z*2.14;
+  drum(x,.79,k,.114,.032,alloy);
+  drum(x,.897,k,.043,.019,steel);
+  for(const a of [0,1.57,3.14,4.71])drum(x+.142*Math.cos(a),.76,k+.142*Math.sin(a),.017,.02,steel);
+  for(const t of [.29,.31,.70,.72]){
+   const end=u=>[s*(.65+2.39*u),.12+.25*u,z*(.42+1.72*u)];
+   rod(end(t),end(t+.009),.098,steel);
+  }
+  rod([s*.95,-1.7,z*.77],[s*1.04,-1.7,z*.77],.08,alloy);
+ }
+ for(let i=0;i<6;i++)box(-.43+i*.128,1.044,s*.385,.08,.008,.024,alloy);
+ for(const x of [-.51,.35])bolt(x,1.053,s*.31);
+}
+round(-.026,.08,.69,.32,.115,.038,.022,rubber);
+rod([0,.08,.713],[0,.08,.75],.055,alloy);
+rod([0,.08,.75],[0,.08,.758],.038,black);
+const lens=add(globe,mat(0x102838,.65,.1),0,.08,.758);lens.scale.set(.03,.03,.008);
 const hose=host.querySelector('.hose path'),jet=host.querySelector('.jet');
 function project(x,y,z){
  const p=new V(x,y,z).applyMatrix4(model.matrixWorld).project(camera);
  return [(1+p.x)*375,(1-p.y)*182.5];
 }
+
 let pos=.33,paused=true,visible=false,raf=0,previous=0;
 function render(time){
  raf=0;
  if(!visible)return;
- if(!paused&&time-previous<31){raf=requestAnimationFrame(render);return}
+ if(!paused&&time-previous<15){raf=requestAnimationFrame(render);return}
  previous=time;
  const arc=Math.sin(pos*2*Math.PI);
- model.rotation.set(.16+.19*Math.sin(pos*5.7+.3),-.28+.40*arc,-.035+.085*arc,'ZXY');
+ rim.position.set(6*Math.cos(pos*7),2,-4);
+ strip.position.set(-5,3,4*Math.sin(pos*8));
+ model.rotation.set(.15+.215*Math.sin(pos*5.7+.3),-.32+.53*arc,-.035+.096*arc,'ZXY');
  model.position.y=.12+(paused?0:.052*Math.sin(time*.0022));
  rotors.forEach((rotor,i)=>rotor.rotation.y=i*1.1+time*.042*(i%2?-1:1));
  renderer.render(scene,camera);
@@ -120,7 +145,8 @@ function render(time){
 }
 function schedule(){if(!raf&&visible)raf=requestAnimationFrame(render)}
 function size(){
- const width=Math.min(2600,Math.ceil(host.clientWidth*Math.max(1.7,devicePixelRatio)));
+
+ const width=Math.min(3840,Math.ceil(host.clientWidth*Math.max(host.clientWidth>945?3.25:2,devicePixelRatio)));
  renderer.setSize(width,Math.round(width*365/750),false);schedule()
 }
 host.append(canvas);size();
@@ -129,4 +155,5 @@ new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;schedule()}
 canvas.addEventListener('webglcontextlost',()=>{visible=false;host.classList.remove('rendered')});
 canvas.addEventListener('webglcontextrestored',()=>{visible=true;schedule()});
 host.pose=(t,stop)=>{pos=t;paused=stop;schedule()};
+host.dispatchEvent(new Event('ready3d'));
 })();

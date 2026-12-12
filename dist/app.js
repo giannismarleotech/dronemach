@@ -10,7 +10,8 @@ async function playIntro(el){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(!el.isConnected||el.classList.contains('intro-dismiss'))return;
   el.classList.add('intro-ready');
-  setTimeout(()=>finishIntro(el),reduce?900:2050);
+
+  setTimeout(()=>finishIntro(el),reduce?900:2180);
  }));
 }
 function showIntro(){document.querySelector('.intro')?.remove();const el=introTemplate.cloneNode(true);document.body.appendChild(el);playIntro(el)}
