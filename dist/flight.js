@@ -87,6 +87,7 @@ function draw(now){
  const t=paused ? 0.46:(progress+=(goal-progress)*(1-Math.exp(-delta/95))),arc=Math.sin(t*Math.PI),bank=Math.sin(t*2*Math.PI);
  const land=clamp((t-.8)*5),pass=clamp(t*1.65);
  const y=compact?(innerHeight<650?24+8*pass:20+12*pass+3*land):27+23*pass+28*land;
+ craft.pose?.(t,paused);
  shadow.style.opacity=land;
  glass.style.opacity=1-.92*land;
  craft.querySelector('.hose').style.opacity=1-land;
