@@ -17,6 +17,13 @@ for(const x of [40,300,510,835]){
  ctx.fillStyle='white';ctx.fillRect(x+80,42,94,184);
 }
 const env=new T.CanvasTexture(studio);env.mapping=T.EquirectangularReflectionMapping;env.colorSpace=T.SRGBColorSpace;scene.environment=env;
+// Reflections pick up the sky, mullions and warm stone of the facade.
+new T.TextureLoader().load('/assets/windows.webp',photo=>{
+ photo.mapping=T.EquirectangularReflectionMapping;
+ photo.colorSpace=T.SRGBColorSpace;
+ scene.environment=photo;
+ schedule();
+});
 const surface=document.createElement('canvas');surface.width=surface.height=256;
 const grain=surface.getContext('2d'),noise=grain.createImageData(256,256);
 for(let i=0;i<noise.data.length;i+=4){
@@ -28,7 +35,7 @@ const texture=new T.CanvasTexture(surface);texture.wrapS=texture.wrapT=T.RepeatW
 const mat=(color,metalness=.1,roughness=.38)=>new T.MeshStandardMaterial({color,metalness,roughness});
 const white=mat(0xf3f4f4,.18,.26),pearl=mat(0xb2bac1,.33,.32),dark=mat(0x1d2126,.58,.21),rubber=mat(0x0c1015,.03,.68),steel=mat(0xa2acb8,.92,.16),alloy=mat(0x414951,.84,.27),black=mat(0x080c10,.32,.35),gold=mat(0xc98929,.76,.32),red=mat(0xcf2210),orange=mat(0xff9300),blue=new T.MeshBasicMaterial({color:0x68d8ff});
 for(const finish of [white,alloy,dark,steel]){finish.roughnessMap=texture}
-const globe=new T.SphereGeometry(1,28,14),cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(1,1,1,32);
+const globe=new T.SphereGeometry(1,48,24),cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(1,1,1,48);
 function add(geo,m,x,y,z,parent=model){
  const a=new T.Mesh(geo,m);a.position.set(x,y,z);parent.add(a);return a;
 }
@@ -66,7 +73,7 @@ const label=document.createElement('canvas');label.width=512;label.height=184;
 const pen=label.getContext('2d');pen.font='900 72px Arial';pen.fillStyle='#10151c';
 pen.fillText('DRONE',20,78);pen.fillText('MACH',20,148);
 pen.fillStyle='#ff9800';pen.fillRect(4,23,7,128);
-const decal=new T.CanvasTexture(label);decal.colorSpace=T.SRGBColorSpace;
+const decal=new T.CanvasTexture(label);decal.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());decal.colorSpace=T.SRGBColorSpace;
 add(new T.PlaneGeometry(.76,.273),new T.MeshBasicMaterial({map:decal,transparent:true}),.012,.788,.567);
 const rotors=[];
 const disc=new T.CircleGeometry(1.43,72);
@@ -135,6 +142,18 @@ const lens=add(globe,mat(0x102838,.65,.1),0,.08,.758);lens.scale.set(.03,.03,.00
 const shade=new T.MeshBasicMaterial({map:new T.CanvasTexture(blur),transparent:true,opacity:1,depthWrite:false});
 const baseShade=add(new T.PlaneGeometry(2.24,1.42),shade,-.08,.555,0);
 baseShade.rotation.x=-Math.PI/2;
+// Recessed inspection lens, seals and a braided supply line.
+const optics=mat(0x102e45,.72,.08);
+round(.43,-.23,.36,.48,.29,.43,.075,alloy);
+for(const [z,r,m] of [[.61,.145,rubber],[.64,.121,steel],[.66,.102,black],[.68,.083,optics]]){
+ rod([.43,-.23,z-.04],[.43,-.23,z],r,m);
+}
+for(const side of [-1,1]){
+ box(-.08,.963,.554*side,1.52,.012,.008,alloy);
+ for(const x of [-.78,.63])rod([x,.72,.548*side],[x,.72,.574*side],.025,steel);
+ const curve=new T.CatmullRomCurve3([new V(-.7,-.1,.4*side),new V(-1.07,-.32,.56*side),new V(-1.45,-.04,.9*side),new V(-1.68,.2,1.15*side)]);
+ model.add(new T.Mesh(new T.TubeGeometry(curve,24,.024,8,false),rubber));
+}
 const hose=host.querySelector('.hose path'),jet=host.querySelector('.jet');
 function project(x,y,z){
  const p=new V(x,y,z).applyMatrix4(model.matrixWorld).project(camera);
@@ -163,7 +182,7 @@ function render(time){
 function schedule(){if(!raf&&visible)raf=requestAnimationFrame(render)}
 function size(){
 
- const width=Math.min(3840,Math.ceil(host.clientWidth*Math.max(host.clientWidth>945?3.25:2,devicePixelRatio)));
+ const width=Math.min(3840,Math.ceil(host.clientWidth*Math.max(host.clientWidth>945?3.25:2.65,devicePixelRatio)));
  renderer.setSize(width,Math.round(width*365/750),false);schedule()
 }
 host.append(canvas);size();
