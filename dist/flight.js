@@ -117,44 +117,87 @@ function rinse(ms){
  const r=stage.getBoundingClientRect(),w=r.width,h=r.height;
  if(!power||paused||r.bottom<=0||r.top>=innerHeight||document.hidden){spray.hidden=true;return}
  spray.hidden=false;
- const d=Math.min(2,devicePixelRatio),nozzle=jet.getBoundingClientRect();
+ const d=Math.min(2,Math.max(1.5,devicePixelRatio)),nozzle=jet.getBoundingClientRect();
  const x=nozzle.left-r.left,y=nozzle.top-r.top;
- const end=w-glass.offsetWidth*(.082+.223*progress),len=end-x;
- const edge=glass.offsetHeight*(.19+.78*progress);
- const impact=glass.offsetTop+edge;
+ const end=glass.offsetLeft+glass.offsetWidth*(.35+.055*Math.sin(progress*12)),len=end-x;
+ const impact=Math.max(glass.offsetTop+.21*glass.offsetHeight,y+len*.055);
+ const edge=impact-glass.offsetTop;
  dirt.style.setProperty('--edge',edge+'px');
- if(spray.width!==Math.round(w*d)||spray.height!==Math.round(h*d)){
-  spray.width=Math.round(w*d);spray.height=Math.round(h*d);
+ const radius=Math.min(len*.5,h*.096,w*.095);
+ const sw=Math.ceil(.52*w),sh=Math.ceil(.48*h);
+ const left=Math.floor(x-8),top=Math.floor(impact-sh*.49);
+ if(spray.width!==Math.round(sw*d)||spray.height!==Math.round(sh*d)){
+  spray.width=Math.round(sw*d);spray.height=Math.round(sh*d);
+  spray.style.width=sw+'px';spray.style.height=sh+'px';
  }
- water.setTransform(d,0,0,d,0,0);water.clearRect(0,0,w,h);
- const radius=Math.min(w*.125,h*.125);
+ spray.style.transform='translate3d('+left+'px,'+top+'px,0)';
+ water.setTransform(d,0,0,d,0,0);water.clearRect(0,0,sw,sh);
+ water.translate(-left,-top);
+ const dy=impact-y;
+ const scale=Math.min(1.6,Math.max(.7,len/200));
+ // Water leaves the nozzle under pressure, curving slightly under gravity.
+ water.save();
+ water.translate(x,y);
+ water.rotate(Math.atan2(dy,len));
+ const L=Math.hypot(len,dy);
+ const sag=p=>-L*.045*p*(1-p);
+ const spread=p=>scale*1.35+L*(.012*p+.09*p*p);
+ const film=water.createLinearGradient(0,0,L,0);
+ film.addColorStop(0,'#215a72');film.addColorStop(.4,'#48809fc5');film.addColorStop(.7,'#b3d5e799');film.addColorStop(1,'#ffffff25');
  water.globalAlpha=power;
- const plume=water.createRadialGradient(end,impact,0,end,impact,radius);
- plume.addColorStop(0,'#f9ffffbc');plume.addColorStop(.38,'#ecfbff56');plume.addColorStop(1,'#e0f6ff00');
- water.fillStyle=plume;water.fillRect(end-radius,impact-radius,radius*2,radius*2);
- water.fillStyle='#f6fdff';
- water.strokeStyle='#4c8ca99c';
- water.lineWidth=1.6;
- water.beginPath();water.moveTo(x,y);water.lineTo(end,impact);water.stroke();
- for(const [a,b,c] of drops){
-  water.fillStyle=c<.32?"#548ba5":"#f6fdff";
-  const p=(a+ms*(.003+c*.002))%1;
-  water.globalAlpha=power*(.15+c*.6);
-  if(a<.52){
-   const u=x+len*p,v=y+(impact-y)*p+len*b*p*p*.25;
-   water.fillRect(u,v,1+c*2,.55+c);
-  }else{
-   const u=end+Math.cos(b*6.28)*radius*p*c,v=impact+Math.sin(b*6.28)*radius*p+radius*p*p*.46;
-   water.globalAlpha*=1-p;water.fillRect(u,v,.6+c,1+p*2);
+ water.beginPath();
+ for(const sign of [1,-1])for(let i=0;i<=24;i++){
+  const p=sign===1?i/24:1-i/24;
+  water.lineTo(L*p,sag(p)+sign*spread(p)*.52);
+ }
+ water.fillStyle=film;water.fill();
+ water.lineCap='round';
+ for(let i=0;i<19;i++){
+  const [a,b,c]=drops[i];
+  water.beginPath();
+  for(let j=0;j<=26;j++){
+   const p=j/26;
+   water.lineTo(p*L,sag(p)+spread(p)*(b*1.55+.12*Math.sin(32*p-ms*.023+i*3))*p);
   }
+  water.strokeStyle=i%3?'#f0fcff':'#2d627f';
+  water.lineWidth=scale*(.32+c*.65);water.globalAlpha=power*(.09+a*.24);water.stroke();
  }
- // Fine rivulets below the impact point.
- for(let i=0;i<36;i++){
-  const [a,b,c]=drops[i],p=(ms*.00085+a)%1;
-  const u=end+b*radius*1.55,v=impact+radius*(.12+p*p*1.5);
-  water.globalAlpha=power*(1-p)*.56;
-  water.fillRect(u,v,.7+c,c*6+1);
+ for(let i=0;i<380;i++){
+  const [a,b,c]=drops[i],p=(a+ms*(.0038+c*.0018))%1;
+  const u=p*L,v=sag(p)+spread(p)*b*2.35;
+  water.strokeStyle=i%4?'#fff':'#3e718c';water.globalAlpha=power*(.12+c*.65);
+  water.lineWidth=scale*(.36+c*.82);water.beginPath();water.moveTo(u,v);
+  water.lineTo(u+scale*(1+4*c),v+1.6*b*p);water.stroke();
  }
+ water.restore();
+ // Irregular mist blooms along the face of the glass.
+ water.save();water.translate(end,impact);
+ for(let i=0;i<22;i++){
+  const [a,b,c]=drops[i],p=(a+ms*.0014)%1;
+  const u=-radius*p*c*.57,v=radius*b*p*1.6;
+  const size=radius*(.18+p*.53);
+  water.globalAlpha=power*.36*(1-p);
+  const fog=water.createRadialGradient(u,v,0,u,v,size);
+  fog.addColorStop(0,'#fff');fog.addColorStop(1,'#e1f6ff00');
+  water.fillStyle=fog;water.fillRect(u-size,v-size,2*size,2*size);
+ }
+ water.lineCap='round';
+ for(let i=380;i<drops.length;i++){
+  const [a,b,c]=drops[i],p=(a+ms*(.0018+c*.0015))%1;
+  const vx=radius*(.32-c)*1.24,vy=radius*b*2.7;
+  water.globalAlpha=power*(1-p)*(.38+c*.6);
+  water.strokeStyle=i%6?'#f6fcff':'#6da4b8';water.lineWidth=scale*(.5+c);
+  const u=vx*p,v=vy*p+radius*p*p*.66;
+  water.beginPath();water.moveTo(u,v);water.lineTo(u+vx*.024,v+(vy+radius*1.32*p)*.024);water.stroke();
+ }
+ for(let i=0;i<24;i++){
+  const [a,b,c]=drops[i],p=(a+ms*(.00048+c*.0004))%1;
+  const u=b*radius*.8,v=p*p*radius*1.7;
+  water.globalAlpha=power*(1-p)*.51;
+  water.strokeStyle='#d9f4ff';water.lineWidth=scale*(.45+c);
+  water.beginPath();water.moveTo(u,v);water.lineTo(u+.55,v+radius*p*.39);water.stroke();
+ }
+ water.restore();
  rinseFrame=requestAnimationFrame(rinse);
 }
 document.addEventListener('visibilitychange',measure);
@@ -173,9 +216,9 @@ function draw(now){
  lastPaint=now;
  frame=0;
  const t=paused ? 0.46:(progress+=(goal-progress)*(1-Math.exp(-delta/72))),arc=Math.sin(t*Math.PI),bank=Math.sin(t*2*Math.PI);
- const y=compact?17+21*t:22+58*t;
+ const y=compact?18+20*t:25+57*t;
  craft.pose?.(t,paused);
- const x=compact?39-9*t+2*bank:62-3*t+1.3*bank;
+ const x=compact?35+1.3*bank:59+1.2*bank;
  sky.style.transform=paused?'none':'translateY('+Math.min(scrollY*.23,innerHeight*.28)+'px) scale(1.035)';
  glass.style.setProperty('--descent',t);
  craft.style.transform='translate(-50%,-50%) translate3d('+ (x-(compact?46:67))+'vw,'+(y-38)+'svh,'+(-35+65*arc)+'px) rotateY('+(-16+29*t)+'deg) rotateX('+(8*bank)+'deg) rotateZ('+(-5+9*bank)+'deg)';

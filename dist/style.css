@@ -354,10 +354,10 @@ body .questions summary:focus-visible{outline-offset:-3px}
 /* Keep the white stage visible outside the building silhouette. */
 .dm-home,.dm-home #vlucht,.dm-home .stage{background:white}
 .stage .glass{
- inset:auto 0 0 auto;width:min(45vw,79svh);height:100%;mask:none;overflow:hidden;
- transform:scaleX(-1);border:0;border-radius:0;box-shadow:none;
- background:url('/assets/building.webp') center/100% 100% no-repeat;
- clip-path:polygon(0 14.6%,14.65% 13.8%,55.9% 77.3%,57.8% 85%,58.5% 87.6%,57.2% 87.6%,59.3% 95%,61.8% 100%,0 100%)
+ inset:auto 0 0 auto;width:min(24vw,48svh);height:94%;mask:none;overflow:hidden;
+ transform:none;border:0;border-radius:0;box-shadow:none;
+ background:url('/assets/tower.webp') center/100% 100% no-repeat;
+ clip-path:polygon(0 17.5%,29% 9.7%,37% 7.6%,41% 6.9%,46% 6.6%,51% 6.9%,56% 7.8%,100% 21.3%,100% 100%,0 100%)
 }
 .stage .glass:before,.stage .glass:after{display:none}
 .stage .glass>div{background:linear-gradient(115deg,#80746850,#afa69b66);backdrop-filter:saturate(.6);mask-image:linear-gradient(transparent calc(var(--edge,-100px) - 18px),black calc(var(--edge,-100px) + 22px))}
@@ -373,7 +373,7 @@ body .questions summary:focus-visible{outline-offset:-3px}
 }
 @media(max-width:760px) and (orientation:portrait){
 .dm-home .stage{mask-image:linear-gradient(black 46%,transparent 46%);-webkit-mask-image:linear-gradient(black 46%,transparent 46%)}
-.stage .glass{width:min(70vw,33svh);top:6%;height:40%;bottom:auto}
+.stage .glass{width:min(32vw,18svh);top:9%;height:37%;bottom:auto}
 .stage .craft{width:min(75vw,48svh)}
 .dm-home .passes article{padding-right:6vw}
 .flyby{max-width:330px;margin:12px auto}
