@@ -109,12 +109,23 @@ function useFrames(){
 // Project the spray from the moving nozzle onto the photographed wall.
 const spray=document.createElement('canvas'),water=spray.getContext('2d');
 stage.append(spray);spray.className='rinse';
-glass.insertAdjacentHTML('afterend','<svg class="dial" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="52.5"/><g transform="rotate(-90 50 50)"><circle class="pass" cx="50" cy="50" r="52.5" pathLength="1" stroke-dasharray="1"/><circle class="point" cx="102.5" cy="50" r="1.15"/></g></svg>');
 const hose=craft.querySelector('.hose');
 hose.insertAdjacentHTML('afterbegin','<defs><linearGradient id="tether" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="285" y2="810"><stop stop-color="#1b2528"/><stop offset="1" stop-color="#1b2528" stop-opacity="0"/></linearGradient></defs>');
 hose.querySelector('path').setAttribute('stroke','url(#tether)');
-const dial=stage.querySelector('.dial'),passLine=dial.querySelector('.pass'),point=dial.querySelector('.point');
 const dirt=document.createElement('div');glass.append(dirt);
+// Build the droplet highlights once; the moving mask clears them with the fog.
+const beads=document.createElement('canvas');
+beads.width=1050;beads.height=1280;
+const g=beads.getContext('2d');
+for(let i=0;i<3500;i++){
+ const x=Math.random()*1050,y=Math.random()*1280,r=.6+Math.random()**6*7;
+ g.save();g.translate(x,y);g.scale(1,1+Math.random()*.55);
+ const light=g.createLinearGradient(0,-r,0,r);
+ light.addColorStop(0,'#000812a8');light.addColorStop(.55,'#09233522');light.addColorStop(1,'#e1faffaf');
+ g.fillStyle=light;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();
+ g.fillStyle='#ffffffba';g.beginPath();g.arc(-r*.31,-r*.51,r*.18,0,Math.PI*2);g.fill();g.restore();
+}
+dirt.append(beads);
 let power=0,rinseFrame=0;
 const drops=Array.from({length:680},()=>[Math.random(),Math.random()-.5,Math.random()]);
 function rinse(ms){
@@ -124,10 +135,12 @@ function rinse(ms){
  spray.hidden=false;
  const d=Math.min(2,Math.max(1.5,devicePixelRatio)),nozzle=jet.getBoundingClientRect();
  const x=nozzle.left-r.left,y=nozzle.top-r.top;
- const lens=glass.getBoundingClientRect();
- const end=lens.left-r.left+lens.width*(.72+.047*Math.sin(progress*13)),len=end-x;
- const impact=y+len*.05;
- const edge=impact-lens.top+r.top;
+ const pane=glass.getBoundingClientRect();
+ const hit=.69+.084*Math.sin(progress*14);
+ const end=pane.left-r.left+pane.width*hit,len=end-x;
+ const impact=y+len*.052;
+ const edge=impact-pane.top+r.top;
+ dirt.style.setProperty('--hit',hit*100+'%');
  dirt.style.setProperty('--edge',edge+'px');
  const radius=Math.min(len*.5,h*.096,w*.095);
  const sw=Math.ceil(.52*w),sh=Math.ceil(.48*h);
@@ -223,22 +236,15 @@ function draw(now){
  frame=0;
  const t=paused ? 0.46:(progress+=(goal-progress)*(1-Math.exp(-delta/72))),arc=Math.sin(t*Math.PI),bank=Math.sin(t*2*Math.PI);
  const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
- const inView=ease(t/.18),out=ease((t-.86)/.14),travel=ease((t-.1)/.82);
- const reveal=.64+.36*inView-.12*out;
- const size=glass.offsetWidth;
- const y=(compact?27:52)+(travel-.5)*size/stage.offsetHeight*48-3*bank;
+ const flight=ease(t),approach=1-ease(t/.18);
+ const y=compact?17+20*flight:21+59*flight;
  craft.pose?.(t,paused);
- const x=compact?33+1.5*bank+9*(1-inView):59+1.6*bank+6*(1-inView);
+ const x=compact?34+3*bank:59+1.6*bank;
  sky.style.transform=paused?'none':'translateY('+Math.min(scrollY*.23,innerHeight*.28)+'px) scale(1.035)';
- const zoom=1+.44*arc;
- glass.style.setProperty('--zoom',zoom);
- glass.style.setProperty('--pan',(-travel*(zoom-.54)) * 100+'%');
- glass.style.clipPath='circle('+50*reveal+'% at 50% 50%)';
- dial.style.transform='translate(-50%,-50%) scale('+reveal+')';
- passLine.style.strokeDashoffset=1-t;
- point.setAttribute('transform','rotate('+(360*t)+' 50 50)');
- craft.style.transform='translate(-50%,-50%) translate3d('+(x-(compact?46:67))+'vw,'+(y-38)+'svh,0) rotateZ('+(-4+7*bank)+'deg) scale('+(1+.17*(1-inView)+.09*out)+')';
- power=paused?0:ease((t-.105)/.07)*(1-ease((t-.87)/.055));
+ glass.style.setProperty('--pan',(9-18*flight)+'%');
+ craft.style.transform='translate(-50%,-50%) translate3d('+(x-(compact?46:67))+'vw,'+(y-38)+'svh,0) rotateZ('+(-4+7*bank)+'deg) scale('+(1+.15*approach)+')';
+ power=paused?0:ease(t/.06)*(1-ease((t-.93)/.07));
+ dirt.style.opacity=paused?0:1-ease((t-.87)/.13);
  if(!rinseFrame)rinseFrame=requestAnimationFrame(rinse);
  if(!power)dirt.style.setProperty('--edge',t<.5&&!paused?'-120px':'120vh');
  if(!paused&&Math.abs(goal-progress)>.0003)frame=requestAnimationFrame(draw);

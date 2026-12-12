@@ -351,29 +351,21 @@ body .questions summary:focus-visible{outline-offset:-3px}
 @media(max-width:760px) and (orientation:portrait){
 .stage{background:#edf2f5;mask-image:linear-gradient(black 46%,transparent 49%);-webkit-mask-image:linear-gradient(black 46%,transparent 49%)}
 }
-/* A circular view through the drone camera with a separate foreground. */
-.dm-home,.dm-home #vlucht,.dm-home .stage{background:#fff}
-.stage{--lens:min(37vw,70svh);--cx:77%;--cy:52%}
-.stage .glass,.stage .dial{
- position:absolute;inset:var(--cy) auto auto var(--cx);
- width:var(--lens);height:var(--lens);border:0;border-radius:50%;
- transform:translate(-50%,-50%);transform-origin:center;
- pointer-events:none;mask:none;clip-path:none
+/* A continuous solar field behind condensation on the foreground glass. */
+.dm-home,.dm-home #vlucht,.dm-home .stage{background:white}
+.stage .glass{
+ inset:0 0 auto auto;width:47%;height:100%;border:0;transform:none;
+ mask:none;overflow:hidden;background:#264455;
+ clip-path:polygon(24% 0,100% 0,100% 100%,0 100%)
 }
-.stage .glass{background:#fff;overflow:hidden;isolation:isolate}
-.stage .glass:before{
- content:"";display:block;position:absolute;inset:0 auto auto 0;
- width:100%;height:185.4%;background:url('/assets/tower.webp') center/cover no-repeat;
- transform-origin:center top;transform:translateY(var(--pan,0%)) scale(var(--zoom,1));
- will-change:transform
-}
-.stage .glass:after{content:"";position:absolute;inset:0;display:block;background:radial-gradient(ellipse at 42% 38%,transparent 55%,#06202f40);box-shadow:inset 0 0 0 1px #132f4817;border-radius:50%}
-.stage .glass>div{background:linear-gradient(115deg,#46525d6b,#ad947760);backdrop-filter:saturate(.45);mask-image:linear-gradient(transparent calc(var(--edge,-100px) - 25px),black calc(var(--edge,-100px) + 32px))}
-.stage .dial{overflow:visible}
-.stage .dial circle{fill:none;stroke:#dbe0e2;stroke-width:1;vector-effect:non-scaling-stroke}
-.stage .dial .pass{vector-effect:none;stroke:var(--orange);stroke-width:.65;stroke-linecap:round}
-.stage .dial .point{fill:var(--orange);stroke:white;stroke-width:2}
-.stage .craft{width:min(35vw,62svh,1180px)}
+.stage .glass:before{content:"";display:block;position:absolute;inset:-12% 0;
+ background:url('/assets/photo6.jpg') 56% center/cover no-repeat;
+ transform:translateY(var(--pan,0%));will-change:transform}
+.stage .glass:after{display:none}
+.stage .glass>div{background:linear-gradient(155deg,#10253778,#07121aac);backdrop-filter:blur(7px) saturate(.55);
+ mask-image:radial-gradient(ellipse 85% 72% at var(--hit,65%) calc(var(--edge,0px) - 70%),transparent 94%,black 101%)}
+.stage .glass canvas{width:100%;height:100%;display:block}
+.stage .craft{width:min(36vw,65svh,1180px)}
 .dm-home .passes article{padding-right:2vw}
 .flyby{width:min(100%,520px);display:grid;place-items:center;aspect-ratio:2.1;margin-top:1.6rem;pointer-events:none}
 .flyby img{display:block;width:76%;height:auto;filter:drop-shadow(0 18px 10px #162c3e22)}
@@ -385,7 +377,7 @@ body .questions summary:focus-visible{outline-offset:-3px}
 }
 @media(max-width:760px) and (orientation:portrait){
 .dm-home .stage{mask-image:linear-gradient(black 46%,transparent 46%);-webkit-mask-image:linear-gradient(black 46%,transparent 46%)}
-.dm-home .stage{--cx:65%;--cy:27%;--lens:min(59vw,31svh)}
+.stage .glass{width:80%;height:46%;clip-path:polygon(33% 0,100% 0,100% 100%,0 100%)}
 .stage .craft{width:min(62vw,38svh)}
 .dm-home .passes article{padding-right:6vw}
 .flyby{max-width:330px;margin:12px auto}
