@@ -18,7 +18,7 @@ for(const x of [40,300,510,835]){
 }
 const env=new T.CanvasTexture(studio);env.mapping=T.EquirectangularReflectionMapping;env.colorSpace=T.SRGBColorSpace;scene.environment=env;
 // Reflections pick up the sky, mullions and warm stone of the facade.
-new T.TextureLoader().load('/assets/windows.webp',photo=>{
+new T.TextureLoader().load('/assets/tower.webp',photo=>{
  photo.mapping=T.EquirectangularReflectionMapping;
  photo.colorSpace=T.SRGBColorSpace;
  scene.environment=photo;
