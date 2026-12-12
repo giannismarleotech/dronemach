@@ -1,8 +1,14 @@
 (()=>{'use strict';document.documentElement.classList.add('js');const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;const intro=document.querySelector('.intro');
 const introTemplate=intro?.cloneNode(true);
-const finishIntro=(el)=>{el.classList.add('intro-dismiss');setTimeout(()=>el.remove(),220)};
+const finishIntro=(el)=>{el.querySelector('video')?.pause();el.classList.add('intro-dismiss');setTimeout(()=>el.remove(),220)};
 async function playIntro(el){
  el.querySelector('.skip-intro').addEventListener('click',()=>finishIntro(el));
+ const film=el.querySelector('.field-film');
+ if(film&&!reduce){
+  film.muted=true;
+  film.src=film.dataset.src;
+  film.load();
+ }
  const logo=el.querySelector('img');
  if(logo&&logo.decode)await Promise.race([logo.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,700))]);
  if(document.hidden)await new Promise(resolve=>{const show=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',show);resolve()}};document.addEventListener('visibilitychange',show)});
@@ -10,8 +16,9 @@ async function playIntro(el){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(!el.isConnected||el.classList.contains('intro-dismiss'))return;
   el.classList.add('intro-ready');
+  if(film&&!reduce)film.play().then(()=>film.classList.add('playing')).catch(()=>{});
 
-  setTimeout(()=>finishIntro(el),reduce?900:2180);
+  setTimeout(()=>finishIntro(el),reduce?850:2070);
  }));
 }
 function showIntro(){document.querySelector('.intro')?.remove();const el=introTemplate.cloneNode(true);document.body.appendChild(el);playIntro(el)}

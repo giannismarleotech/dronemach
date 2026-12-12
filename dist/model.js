@@ -17,8 +17,17 @@ for(const x of [40,300,510,835]){
  ctx.fillStyle='white';ctx.fillRect(x+80,42,94,184);
 }
 const env=new T.CanvasTexture(studio);env.mapping=T.EquirectangularReflectionMapping;env.colorSpace=T.SRGBColorSpace;scene.environment=env;
+const surface=document.createElement('canvas');surface.width=surface.height=256;
+const grain=surface.getContext('2d'),noise=grain.createImageData(256,256);
+for(let i=0;i<noise.data.length;i+=4){
+ const shade=225+Math.floor(Math.random()*30);
+ noise.data.set([shade,shade,shade,255],i);
+}
+grain.putImageData(noise,0,0);
+const texture=new T.CanvasTexture(surface);texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.repeat.set(3,3);
 const mat=(color,metalness=.1,roughness=.38)=>new T.MeshStandardMaterial({color,metalness,roughness});
 const white=mat(0xf3f4f4,.18,.26),pearl=mat(0xb2bac1,.33,.32),dark=mat(0x1d2126,.58,.21),rubber=mat(0x0c1015,.03,.68),steel=mat(0xa2acb8,.92,.16),alloy=mat(0x414951,.84,.27),black=mat(0x080c10,.32,.35),gold=mat(0xc98929,.76,.32),red=mat(0xcf2210),orange=mat(0xff9300),blue=new T.MeshBasicMaterial({color:0x68d8ff});
+for(const finish of [white,alloy,dark,steel]){finish.roughnessMap=texture}
 const globe=new T.SphereGeometry(1,28,14),cube=new T.BoxGeometry(),cyl=new T.CylinderGeometry(1,1,1,32);
 function add(geo,m,x,y,z,parent=model){
  const a=new T.Mesh(geo,m);a.position.set(x,y,z);parent.add(a);return a;
@@ -61,7 +70,11 @@ const decal=new T.CanvasTexture(label);decal.colorSpace=T.SRGBColorSpace;
 add(new T.PlaneGeometry(.76,.273),new T.MeshBasicMaterial({map:decal,transparent:true}),.012,.788,.567);
 const rotors=[];
 const disc=new T.CircleGeometry(1.43,72);
-const air=new T.MeshBasicMaterial({color:0x263346,transparent:true,opacity:.09,side:T.DoubleSide,depthWrite:false});
+const blur=document.createElement('canvas');blur.width=blur.height=256;
+const brush=blur.getContext('2d'),falloff=brush.createRadialGradient(128,128,0,128,128,128);
+for(const [radius,opacity] of [[0,0],[.18,.27],[.43,.18],[.77,.12],[.93,.085],[1,0]])falloff.addColorStop(radius,'rgba(24,36,45,'+opacity+')');
+brush.fillStyle=falloff;brush.fillRect(0,0,256,256);
+const air=new T.MeshBasicMaterial({map:new T.CanvasTexture(blur),transparent:true,opacity:.76,side:T.DoubleSide,depthWrite:false});
 for(const sx of [-1,1])for(const sz of [-1,1]){
  const x=3.04*sx,z=2.14*sz;
  const point=t=>[sx*(.65+2.39*t),.12+.25*t,sz*(.42+1.72*t)];
@@ -76,7 +89,7 @@ for(const sx of [-1,1])for(const sz of [-1,1]){
  box(x,.422,z+.211,.145,.05,.024,sz>0?blue:red);
  const hub=new T.Group();model.add(hub);hub.position.set(x,.809,z);rotors.push(hub);
  const disk=add(disc,air,0,0,0,hub);disk.rotation.x=-Math.PI/2;
- for(const sign of [-1,1]){const blade=add(globe,new T.MeshBasicMaterial({color:0x151f2a,transparent:true,opacity:.26,depthWrite:false}),.743*sign,0,.028*sign,hub);blade.scale.set(.69,.018,.087);blade.rotation.x=.24}
+ for(const sign of [-1,1]){const blade=add(globe,new T.MeshBasicMaterial({color:0x151f2a,transparent:true,opacity:.115,depthWrite:false}),.743*sign,0,.028*sign,hub);blade.scale.set(.69,.018,.087);blade.rotation.x=.24}
 }
 // Skids, clamps, plumbing and stainless spray boom
 for(const z of [-.77,.77]){
@@ -118,6 +131,10 @@ round(-.026,.08,.69,.32,.115,.038,.022,rubber);
 rod([0,.08,.713],[0,.08,.75],.055,alloy);
 rod([0,.08,.75],[0,.08,.758],.038,black);
 const lens=add(globe,mat(0x102838,.65,.1),0,.08,.758);lens.scale.set(.03,.03,.008);
+// Soft contact shading between the battery case and frame.
+const shade=new T.MeshBasicMaterial({map:new T.CanvasTexture(blur),transparent:true,opacity:1,depthWrite:false});
+const baseShade=add(new T.PlaneGeometry(2.24,1.42),shade,-.08,.555,0);
+baseShade.rotation.x=-Math.PI/2;
 const hose=host.querySelector('.hose path'),jet=host.querySelector('.jet');
 function project(x,y,z){
  const p=new V(x,y,z).applyMatrix4(model.matrixWorld).project(camera);
