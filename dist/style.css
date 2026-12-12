@@ -351,17 +351,29 @@ body .questions summary:focus-visible{outline-offset:-3px}
 @media(max-width:760px) and (orientation:portrait){
 .stage{background:#edf2f5;mask-image:linear-gradient(black 46%,transparent 49%);-webkit-mask-image:linear-gradient(black 46%,transparent 49%)}
 }
-/* Keep the white stage visible outside the building silhouette. */
-.dm-home,.dm-home #vlucht,.dm-home .stage{background:white}
-.stage .glass{
- inset:auto 1.5vw 0 auto;width:min(25vw,48svh);height:86%;mask:none;overflow:hidden;
- transform:none;border:0;border-radius:0;box-shadow:none;
- background:url('/assets/corner.webp') center/100% 100% no-repeat;
- clip-path:polygon(3.55% 100%,14% 14.5%,17% 13%,24% 9.9%,30% 7.5%,37% 4.9%,44% 2.45%,46.7% 1.65%,48.5% 1.65%,50% 1.94%,82% 14.55%,97% 100%)
+/* A circular view through the drone camera with a separate foreground. */
+.dm-home,.dm-home #vlucht,.dm-home .stage{background:#fff}
+.stage{--lens:min(37vw,70svh);--cx:77%;--cy:52%}
+.stage .glass,.stage .dial{
+ position:absolute;inset:var(--cy) auto auto var(--cx);
+ width:var(--lens);height:var(--lens);border:0;border-radius:50%;
+ transform:translate(-50%,-50%);transform-origin:center;
+ pointer-events:none;mask:none;clip-path:none
 }
-.stage .glass:before,.stage .glass:after{display:none}
-.stage .glass>div{background:linear-gradient(95deg,#62574b70,#8b83704f 44%,transparent 47%);backdrop-filter:none;mask-image:linear-gradient(transparent calc(var(--edge,-100px) - 18px),black calc(var(--edge,-100px) + 22px))}
-.stage .craft{width:min(36vw,65svh,1180px)}
+.stage .glass{background:#fff;overflow:hidden;isolation:isolate}
+.stage .glass:before{
+ content:"";display:block;position:absolute;inset:0 auto auto 0;
+ width:100%;height:185.4%;background:url('/assets/tower.webp') center/cover no-repeat;
+ transform-origin:center top;transform:translateY(var(--pan,0%)) scale(var(--zoom,1));
+ will-change:transform
+}
+.stage .glass:after{content:"";position:absolute;inset:0;display:block;background:radial-gradient(ellipse at 42% 38%,transparent 55%,#06202f40);box-shadow:inset 0 0 0 1px #132f4817;border-radius:50%}
+.stage .glass>div{background:linear-gradient(115deg,#46525d6b,#ad947760);backdrop-filter:saturate(.45);mask-image:linear-gradient(transparent calc(var(--edge,-100px) - 25px),black calc(var(--edge,-100px) + 32px))}
+.stage .dial{overflow:visible}
+.stage .dial circle{fill:none;stroke:#dbe0e2;stroke-width:1;vector-effect:non-scaling-stroke}
+.stage .dial .pass{vector-effect:none;stroke:var(--orange);stroke-width:.65;stroke-linecap:round}
+.stage .dial .point{fill:var(--orange);stroke:white;stroke-width:2}
+.stage .craft{width:min(35vw,62svh,1180px)}
 .dm-home .passes article{padding-right:2vw}
 .flyby{width:min(100%,520px);display:grid;place-items:center;aspect-ratio:2.1;margin-top:1.6rem;pointer-events:none}
 .flyby img{display:block;width:76%;height:auto;filter:drop-shadow(0 18px 10px #162c3e22)}
@@ -373,8 +385,8 @@ body .questions summary:focus-visible{outline-offset:-3px}
 }
 @media(max-width:760px) and (orientation:portrait){
 .dm-home .stage{mask-image:linear-gradient(black 46%,transparent 46%);-webkit-mask-image:linear-gradient(black 46%,transparent 46%)}
-.stage .glass{width:min(35vw,19svh);top:11%;height:35%;right:1.5vw;bottom:auto}
-.stage .craft{width:min(75vw,48svh)}
+.dm-home .stage{--cx:65%;--cy:27%;--lens:min(59vw,31svh)}
+.stage .craft{width:min(62vw,38svh)}
 .dm-home .passes article{padding-right:6vw}
 .flyby{max-width:330px;margin:12px auto}
 }

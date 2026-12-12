@@ -109,6 +109,11 @@ function useFrames(){
 // Project the spray from the moving nozzle onto the photographed wall.
 const spray=document.createElement('canvas'),water=spray.getContext('2d');
 stage.append(spray);spray.className='rinse';
+glass.insertAdjacentHTML('afterend','<svg class="dial" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="52.5"/><g transform="rotate(-90 50 50)"><circle class="pass" cx="50" cy="50" r="52.5" pathLength="1" stroke-dasharray="1"/><circle class="point" cx="102.5" cy="50" r="1.15"/></g></svg>');
+const hose=craft.querySelector('.hose');
+hose.insertAdjacentHTML('afterbegin','<defs><linearGradient id="tether" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="285" y2="810"><stop stop-color="#1b2528"/><stop offset="1" stop-color="#1b2528" stop-opacity="0"/></linearGradient></defs>');
+hose.querySelector('path').setAttribute('stroke','url(#tether)');
+const dial=stage.querySelector('.dial'),passLine=dial.querySelector('.pass'),point=dial.querySelector('.point');
 const dirt=document.createElement('div');glass.append(dirt);
 let power=0,rinseFrame=0;
 const drops=Array.from({length:680},()=>[Math.random(),Math.random()-.5,Math.random()]);
@@ -119,9 +124,10 @@ function rinse(ms){
  spray.hidden=false;
  const d=Math.min(2,Math.max(1.5,devicePixelRatio)),nozzle=jet.getBoundingClientRect();
  const x=nozzle.left-r.left,y=nozzle.top-r.top;
- const end=glass.offsetLeft+glass.offsetWidth*(.30+.043*Math.sin(progress*12)),len=end-x;
- const impact=Math.max(glass.offsetTop+.108*glass.offsetHeight,y+len*.055);
- const edge=impact-glass.offsetTop;
+ const lens=glass.getBoundingClientRect();
+ const end=lens.left-r.left+lens.width*(.72+.047*Math.sin(progress*13)),len=end-x;
+ const impact=y+len*.05;
+ const edge=impact-lens.top+r.top;
  dirt.style.setProperty('--edge',edge+'px');
  const radius=Math.min(len*.5,h*.096,w*.095);
  const sw=Math.ceil(.52*w),sh=Math.ceil(.48*h);
@@ -216,15 +222,25 @@ function draw(now){
  lastPaint=now;
  frame=0;
  const t=paused ? 0.46:(progress+=(goal-progress)*(1-Math.exp(-delta/72))),arc=Math.sin(t*Math.PI),bank=Math.sin(t*2*Math.PI);
- const y=compact?18+20*t:25+57*t;
+ const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+ const inView=ease(t/.18),out=ease((t-.86)/.14),travel=ease((t-.1)/.82);
+ const reveal=.64+.36*inView-.12*out;
+ const size=glass.offsetWidth;
+ const y=(compact?27:52)+(travel-.5)*size/stage.offsetHeight*48-3*bank;
  craft.pose?.(t,paused);
- const x=compact?33+1.3*bank:58+1.2*bank;
+ const x=compact?33+1.5*bank+9*(1-inView):59+1.6*bank+6*(1-inView);
  sky.style.transform=paused?'none':'translateY('+Math.min(scrollY*.23,innerHeight*.28)+'px) scale(1.035)';
- glass.style.setProperty('--descent',t);
- craft.style.transform='translate(-50%,-50%) translate3d('+ (x-(compact?46:67))+'vw,'+(y-38)+'svh,'+(-35+65*arc)+'px) rotateY('+(-16+29*t)+'deg) rotateX('+(8*bank)+'deg) rotateZ('+(-5+9*bank)+'deg)';
- power=paused?0:clamp((t-.018)*22)*clamp((1-t)*42);
+ const zoom=1+.44*arc;
+ glass.style.setProperty('--zoom',zoom);
+ glass.style.setProperty('--pan',(-travel*(zoom-.54)) * 100+'%');
+ glass.style.clipPath='circle('+50*reveal+'% at 50% 50%)';
+ dial.style.transform='translate(-50%,-50%) scale('+reveal+')';
+ passLine.style.strokeDashoffset=1-t;
+ point.setAttribute('transform','rotate('+(360*t)+' 50 50)');
+ craft.style.transform='translate(-50%,-50%) translate3d('+(x-(compact?46:67))+'vw,'+(y-38)+'svh,0) rotateZ('+(-4+7*bank)+'deg) scale('+(1+.17*(1-inView)+.09*out)+')';
+ power=paused?0:ease((t-.105)/.07)*(1-ease((t-.87)/.055));
  if(!rinseFrame)rinseFrame=requestAnimationFrame(rinse);
- if(!power)dirt.style.setProperty('--edge',t<.1&&!paused?'-120px':'120vh');
+ if(!power)dirt.style.setProperty('--edge',t<.5&&!paused?'-120px':'120vh');
  if(!paused&&Math.abs(goal-progress)>.0003)frame=requestAnimationFrame(draw);
 }
 function sync(){
