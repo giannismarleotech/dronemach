@@ -119,8 +119,8 @@ function rinse(ms){
  spray.hidden=false;
  const d=Math.min(2,Math.max(1.5,devicePixelRatio)),nozzle=jet.getBoundingClientRect();
  const x=nozzle.left-r.left,y=nozzle.top-r.top;
- const end=glass.offsetLeft+glass.offsetWidth*(.35+.055*Math.sin(progress*12)),len=end-x;
- const impact=Math.max(glass.offsetTop+.21*glass.offsetHeight,y+len*.055);
+ const end=glass.offsetLeft+glass.offsetWidth*(.30+.043*Math.sin(progress*12)),len=end-x;
+ const impact=Math.max(glass.offsetTop+.108*glass.offsetHeight,y+len*.055);
  const edge=impact-glass.offsetTop;
  dirt.style.setProperty('--edge',edge+'px');
  const radius=Math.min(len*.5,h*.096,w*.095);
@@ -218,7 +218,7 @@ function draw(now){
  const t=paused ? 0.46:(progress+=(goal-progress)*(1-Math.exp(-delta/72))),arc=Math.sin(t*Math.PI),bank=Math.sin(t*2*Math.PI);
  const y=compact?18+20*t:25+57*t;
  craft.pose?.(t,paused);
- const x=compact?35+1.3*bank:59+1.2*bank;
+ const x=compact?33+1.3*bank:58+1.2*bank;
  sky.style.transform=paused?'none':'translateY('+Math.min(scrollY*.23,innerHeight*.28)+'px) scale(1.035)';
  glass.style.setProperty('--descent',t);
  craft.style.transform='translate(-50%,-50%) translate3d('+ (x-(compact?46:67))+'vw,'+(y-38)+'svh,'+(-35+65*arc)+'px) rotateY('+(-16+29*t)+'deg) rotateX('+(8*bank)+'deg) rotateZ('+(-5+9*bank)+'deg)';
