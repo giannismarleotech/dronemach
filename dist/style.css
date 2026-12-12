@@ -351,20 +351,16 @@ body .questions summary:focus-visible{outline-offset:-3px}
 @media(max-width:760px) and (orientation:portrait){
 .stage{background:#edf2f5;mask-image:linear-gradient(black 46%,transparent 49%);-webkit-mask-image:linear-gradient(black 46%,transparent 49%)}
 }
-/* White studio with an isolated pane of architectural glass. */
+/* Keep the white stage visible outside the building silhouette. */
 .dm-home,.dm-home #vlucht,.dm-home .stage{background:white}
-.dm-home .stage{mask:none}
 .stage .glass{
- inset:15% 5% auto auto;width:17%;height:72%;mask:none;overflow:hidden;
- transform:skewY(-7deg);border-radius:4px;
- background:linear-gradient(112deg,#bbd5de,#e5f3f8 32%,#bad6e2 87%,#dceff5);
- border:1px solid #93b3bd;
- box-shadow:inset 2px 0 white,inset -2px 0 #ffffffbf,3px 1px #8caeb7,4px 1px #d9e7ea,12px 16px 38px #204a5715
+ inset:auto 0 0 auto;width:min(45vw,79svh);height:100%;mask:none;overflow:hidden;
+ transform:scaleX(-1);border:0;border-radius:0;box-shadow:none;
+ background:url('/assets/building.webp') center/100% 100% no-repeat;
+ clip-path:polygon(0 14.6%,14.65% 13.8%,55.9% 77.3%,57.8% 85%,58.5% 87.6%,57.2% 87.6%,59.3% 95%,61.8% 100%,0 100%)
 }
-.stage .glass:before{content:"";position:absolute;inset:-25% 0;
- background:linear-gradient(124deg,transparent 30%,#ffffff82 30.3%,#ffffff26 43%,transparent 43.2% 46%,#ffffff5e 46.3%,#ffffff28 49%,transparent 49.3%);
- transform:translateY(calc(14% - 28% * var(--descent,0)))}
-.stage .glass>div{background:linear-gradient(115deg,#82919c68,#697c8385),repeating-linear-gradient(91deg,transparent 0 7px,#26221d09 9px,transparent 18px);backdrop-filter:none;mask-image:linear-gradient(transparent calc(var(--edge,-100px) - 14px),black calc(var(--edge,-100px) + 22px))}
+.stage .glass:before,.stage .glass:after{display:none}
+.stage .glass>div{background:linear-gradient(115deg,#80746850,#afa69b66);backdrop-filter:saturate(.6);mask-image:linear-gradient(transparent calc(var(--edge,-100px) - 18px),black calc(var(--edge,-100px) + 22px))}
 .stage .craft{width:min(36vw,65svh,1180px)}
 .dm-home .passes article{padding-right:2vw}
 .flyby{width:min(100%,520px);display:grid;place-items:center;aspect-ratio:2.1;margin-top:1.6rem;pointer-events:none}
@@ -377,7 +373,7 @@ body .questions summary:focus-visible{outline-offset:-3px}
 }
 @media(max-width:760px) and (orientation:portrait){
 .dm-home .stage{mask-image:linear-gradient(black 46%,transparent 46%);-webkit-mask-image:linear-gradient(black 46%,transparent 46%)}
-.stage .glass{width:26%;right:4%;top:12%;height:30%}
+.stage .glass{width:min(70vw,33svh);top:6%;height:40%;bottom:auto}
 .stage .craft{width:min(75vw,48svh)}
 .dm-home .passes article{padding-right:6vw}
 .flyby{max-width:330px;margin:12px auto}
