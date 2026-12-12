@@ -44,12 +44,14 @@ document.querySelectorAll('.questions details').forEach(box=>{
  });
 });
 const dialog=$('.cinema'),video=$('.cinema video');
-document.querySelectorAll('.watch,[data-film]').forEach(button=>button.onclick=()=>{
+if(dialog){
+document.querySelectorAll('.watch').forEach(button=>button.onclick=()=>{
  dialog.showModal();video.play().catch(()=>{});
 });
 $('.cinema button').onclick=()=>dialog.close();
 dialog.onclose=()=>video.pause();
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
+}
 const section=$('#vlucht');
 if(!section)return;
 const sky=$('.sky'),glass=$('.glass'),craft=$('.craft'),jet=$('.jet'),stage=$('.stage'),motion=$('#motion');
