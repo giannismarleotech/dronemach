@@ -16,7 +16,6 @@ Use the Cloudflare Workers Static Assets direct-upload API. Register all files i
 - Contact form opens a prepared email; it does not submit to a server. Connect an email provider for direct delivery.
 - Preview is noindex via _headers; remove X-Robots-Tag at main domain launch. Canonicals and sitemap already target https://www.dronemach.com.
 - Existing dronemach.com is not replaced by this preview deployment.
-- The source site's #1 headline is retained, not an independently verified ranking.
 
 ## Verification
 JavaScript syntax, internal links/assets, one H1 per page, desktop layout, mobile 390/320 px layout, mobile menu and service navigation, test-day preselection and animation pause.
