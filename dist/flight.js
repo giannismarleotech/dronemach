@@ -106,20 +106,9 @@ function useFrames(){
  craft.pose=paint;
  frames.forEach(img=>img.onload=()=>paint(paused?.46:progress||0));
 }
-const controls=[...section.querySelectorAll('.selectors button')];
-const captions=['De accu levert stroom aan de motoren.','De spuitmond richt het water op het oppervlak.','Het landingsgestel houdt de drone stabiel op de grond.'];
-const dot=$('.locator'),studio=$('.studio');
-let selected=-1,manual=null,at=0,pose=0;
-controls.forEach((button,i)=>button.onclick=()=>{
- manual=i;at=scrollY;measure();
-});
-function select(i){
- if(i===selected)return;
- selected=i;
- controls.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
- $('.parts p').textContent=captions[i];
- craft.dataset.part=i;
-}
+const studio=$('.studio'),shade=$('.pedestal'),articles=[...section.querySelectorAll('.passes article')];
+const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+let cross=0,clearance=1,span=0,height=0,lean=0;
 document.addEventListener('visibilitychange',measure);
 
 function measure(){
@@ -127,6 +116,21 @@ function measure(){
  const rect=section.getBoundingClientRect(),h=stage.offsetHeight;
  compact=innerWidth<=760&&innerHeight>=innerWidth;
  goal=clamp(-rect.top/Math.max(1,rect.height-h));
+ height=studio.clientHeight;span=studio.clientWidth;
+ cross=0;clearance=1;
+ if(!paused&&span>760&&innerHeight>=570){
+  // Use the actual space between the last link and the next heading.
+  const gate=i=>{
+   const bottom=articles[i].lastElementChild.getBoundingClientRect().bottom;
+   const top=articles[i+1].firstElementChild.getBoundingClientRect().top;
+   const gap=Math.max(1,top-bottom),mid=(top+bottom)/2;
+   const band=Math.min(h*.26,gap*.38);
+   const ratio=ease(.5+(h*.52-mid)/band);
+   if(ratio>0&&ratio<1)clearance=Math.min(clearance,gap*.57/(craft.offsetHeight||1));
+   return ratio;
+  };
+  cross=gate(0)-gate(1);
+ }
  if(progress==null||paused)progress=goal;
  if(!frame)frame=requestAnimationFrame(draw);
 }
@@ -136,23 +140,24 @@ function draw(now){
  lastPaint=now;
  frame=0;
  const t=paused ? 0.46:(progress+=(goal-progress)*(1-Math.exp(-delta/72))),arc=Math.sin(t*Math.PI),bank=Math.sin(t*2*Math.PI);
- if(Math.abs(scrollY-at)>60)manual=null;
- select(manual??(t<.27?0:t<.73?1:2));
- const target=manual===null?t:[.05,.48,.96][manual];
- pose=paused?target:pose+(target-pose)*(1-Math.exp(-delta/115));
- craft.pose?.(pose,paused);
- if(!craft.classList.contains('rendered')){
-  dot.style.left=selected===1?jet.style.left||'85%':selected===2?'47%':'49%';
-  dot.style.top=selected===1?jet.style.top||'61%':selected===2?'79%':'34%';
-  if(selected===2){
-   const path=craft.querySelector('.hose path').getAttribute('d').match(/[0-9.]+/g);
-   dot.style.top=Math.min(87,Number(path[1])/3.65+10.5)+'%';
-  }
- }
+ const turn=Math.sin(cross*Math.PI),wave=Math.sin(4*Math.PI*t);
+ const speed=paused?0:Math.max(-1,Math.min(1,(goal-progress)*14));
+ lean+=(speed-lean)*(1-Math.exp(-delta/105));
+ const end=ease((t-.8)/.2);
+ const x=compact?.5+.105*wave:(.735-.47*cross)+.039*wave*(1-turn);
+ const cruise=compact?.43+.13*t+.045*bank:.38+.26*t+.075*wave+.08*end;
+ const y=cruise+(.52-cruise)*turn;
+ const zoom=compact?.79+.13*arc-.08*wave:.83+.105*arc-.085*wave;
+ const scale=Math.min(clearance,zoom*(1-.41*turn));
+ const roll=-3+5*wave+lean*6+turn*7*(cross-.5);
+ const dx=(x-.5)*span,dy=(y-.5)*height;
+ craft.pose?.(t,paused);
  sky.style.transform=paused?'none':'translateY('+Math.min(scrollY*.23,innerHeight*.28)+'px) scale(1.035)';
- studio.style.setProperty('--foot',.74+.28*t);
- craft.style.transform='translate(-50%,-50%) translateY('+(-10+18*t)+'%) rotateZ('+(-3+4*bank)+'deg) scale('+(1+.055*arc)+')';
- if(!paused&&Math.abs(pose-target)>.0005)frame=requestAnimationFrame(draw);
+ craft.style.transform='translate(-50%,-50%) translate3d('+dx+'px,'+dy+'px,0) rotate('+roll+'deg) scale('+scale+')';
+ const depth=compact?.86:.79+.105*end;
+ shade.style.transform='translate(-50%,-50%) translate3d('+dx+'px,'+((depth-.5)*height)+'px,0) scale('+scale+')';
+ shade.style.opacity=(1-turn)*(.32+.55*end);
+ if(!paused&&Math.abs(lean-speed)>.005)frame=requestAnimationFrame(draw);
  if(!frame&&!paused&&Math.abs(goal-progress)>.0003)frame=requestAnimationFrame(draw);
 }
 function sync(){
